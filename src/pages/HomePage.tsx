@@ -1,7 +1,8 @@
 import { parseAyahReference } from '../lib/ayahReference';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Info } from 'lucide-react';
+import '../study/study.css';
 import chapters from '../assets/chapters.json';
 import { lastReadPage, readMarker } from '../apps/mushaf/readerPosition';
 import Seo from '../lib/Seo';
@@ -43,7 +44,7 @@ export default function HomePage() {
       </div>
     )}
     <div className="index-tools"><div className="surah-list-heading"><h2>Surahs</h2><button type="button" className="reverse-surahs" aria-label={reversed ? 'Show Al-Fatihah first' : 'Show An-Nas first'} aria-pressed={reversed} onClick={() => setReversed(value => !value)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div><div className="surah-search" role="search"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5"/><path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5"/></svg><input ref={input} type="search" placeholder="Search surah or ayah" aria-label="Find a surah or ayah reference" value={search} onChange={e => setSearch(e.target.value)} />{search && <button type="button" aria-label="Clear search" onClick={() => { setSearch(''); input.current?.focus(); }}>×</button>}</div></div>
-    <ol className="surah-list">{filtered.map(c => <li key={c.id}><Link to={reference ? '/mushaf?ayah=' + reference : '/mushaf?surah=' + c.id} className="surah-row"><span className="surah-number">{String(c.id).padStart(2, '0')}</span><span className="surah-name">{c.name}<span>{reference ? 'Ayah ' + reference.split(':')[1] : c.verses + ' ayahs'}</span></span><span className="surah-arabic" lang="ar" dir="rtl">{c.arabic}</span><span className="surah-page">{c.page}</span></Link></li>)}</ol>
+    <ol className="surah-list">{filtered.map(c => <li key={c.id}><Link to={reference ? '/mushaf?ayah=' + reference : '/mushaf?surah=' + c.id} className="surah-row"><span className="surah-number">{String(c.id).padStart(2, '0')}</span><span className="surah-name">{c.name}<span>{reference ? 'Ayah ' + reference.split(':')[1] : c.verses + ' ayahs'}</span></span><span className="surah-arabic" lang="ar" dir="rtl">{c.arabic}</span><span className="surah-page">{c.page}</span></Link><Link className="surah-overview-link" to={"/surah/"+c.id+"/overview"} state={{returnTo:"/"}} aria-label={"Surah Overview: "+c.name}><Info size={18}/></Link></li>)}</ol>
     {!filtered.length && <p className="empty-search">No results. Try a surah name, number, or a valid ayah such as 2:255.</p>}
     <footer className="index-footer"><span>AyahVault</span><span>15-line Madinah mushaf · Hafs</span></footer>
   </div>;

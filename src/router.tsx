@@ -16,6 +16,7 @@ const Library = lazy(() => import("./library/Library"));
 const EntryPage = lazy(() => import("./library/EntryPage"));
 const EntryEditor = lazy(() => import("./library/EntryEditor"));
 const LibraryAccount = lazy(() => import("./library/Account"));
+const SurahStudy = lazy(() => import('./study/SurahStudy'));
 function appRoute(id: AppId, element: ReactNode) {
   return apps.find((app) => app.id === id)?.enabled ? (
     <Suspense fallback={<Spinner fullscreen />}>{element}</Suspense>
@@ -30,6 +31,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "settings", element: <Settings /> },
+      { path: 'surah/:surah/overview', element: <Suspense fallback={<Spinner fullscreen/>}><SurahStudy overview/></Suspense> },
+      { path: 'surah/:surah/study', element: <Suspense fallback={<Spinner fullscreen/>}><SurahStudy/></Suspense> },
       {
         path: "library",
         element: (

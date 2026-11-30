@@ -1,6 +1,6 @@
 import Spinner from '../../components/ui/Spinner';
 import { imagePoint, nearestAyah } from './selection';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Info } from 'lucide-react';
 import { concealmentBounds, fitArtworkLines, fitMarkerBounds, type ArtworkOverlay, type PageData } from './artwork';
 import MushafArtwork from './MushafArtwork';
 import AyahActions from './AyahActions';
@@ -256,6 +256,11 @@ function ReadingStream({ initial, target, initialSurah, practice }: { initial: n
       readerHighlight: highlight,
     },
   };
+  function rememberStudyReturn() {
+    // Preserve the history key: MemoBuddy uses it to resume the same practice
+    // session after the source reader, rather than starting a new question.
+    window.history.replaceState({ ...window.history.state, usr: entryNavigation.returnState }, '', entryNavigation.returnTo);
+  }
 
   function clearSelection() {
     playback.stop();
@@ -449,7 +454,7 @@ function ReadingStream({ initial, target, initialSurah, practice }: { initial: n
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7" stroke="currentColor" strokeWidth="1.6" /></svg>
             <span>{backLabel}</span>
           </Link>
-          <label className="surah-selector">
+          <div className="reader-surah-study"><label className="surah-selector">
             <span aria-hidden="true">{chapter?.name || 'Surah'}</span>
             <ChevronDown size={15} aria-hidden="true" />
             <select aria-label="Mushaf surah" value={chapter?.id || 1} onChange={event => {
@@ -458,7 +463,7 @@ function ReadingStream({ initial, target, initialSurah, practice }: { initial: n
             }}>
               {chapters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-          </label>
+          </label><Link to={'/surah/'+(chapter?.id||1)+'/overview'} state={entryNavigation} onClick={rememberStudyReturn} aria-label={'Surah Overview: '+chapter?.name}><Info size={17}/></Link></div>
           <label className="page-selector">
             <select aria-label="Mushaf page" value={active} onChange={event => goToPage(Number(event.target.value))}>
               {Array.from({ length: 604 }, (_, i) => <option key={i + 1} value={i + 1}>Page {i + 1}</option>)}
@@ -499,6 +504,7 @@ function ReadingStream({ initial, target, initialSurah, practice }: { initial: n
       {draft && !pick && <PlaybackSettings draft={draft} change={setDraft} close={() => setDraft(null)}
         apply={applySettings} pick={() => { setChromeOpen(true); setPick({ start: null }); }} />}
       {bookVerse && <Suspense fallback={<Spinner fullscreen />}><TranslationDrawer verse={bookVerse}
+        prepareStudyNavigation={rememberStudyReturn}
         previous={ayahKeys[bookIndex - 1]} next={ayahKeys[bookIndex + 1]} go={browseTranslation}
         close={() => setBookVerse(null)} /></Suspense>}
       {practice?.renderControls(practiceJump)}

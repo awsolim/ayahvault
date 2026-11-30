@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Dialog from "../../library/Dialog";
 import { reference, verseText } from "../../library/quran";
 import { cachedAyahTranslation, getAyahTranslation } from "../../lib/ayahTranslation";
+import TafsirPanel from '../../study/TafsirPanel';
 
 function Translation({ verse }: { verse: string }) {
   const [text, setText] = useState(() => cachedAyahTranslation(verse));
@@ -21,18 +22,17 @@ function Translation({ verse }: { verse: string }) {
   return <><p dir="ltr" lang="en">{text}</p><p className="library-muted">Sahih International</p></>;
 }
 
-export default function TranslationDrawer({ verse, previous, next, go, close }: {
+export default function TranslationDrawer({ verse, previous, next, go, close, prepareStudyNavigation }: {
   verse: string;
   previous?: string;
   next?: string;
   go: (ayah: string) => void;
   close: () => void;
+  prepareStudyNavigation: () => void;
 }) {
   const [tab, setTab] = useState<"translation" | "tafsir">("translation");
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
-  const start = useRef<{ id: number; x: number; y: number } | null>(null);
-  const suppressClick = useRef(false);
   useLayoutEffect(() => {
     if (panel.current) panel.current.scrollTop = 0;
   }, [verse]);
@@ -64,45 +64,26 @@ export default function TranslationDrawer({ verse, previous, next, go, close }: 
           ))}
         </div>
         <div
-          ref={panel}
           className="ayah-translation-panel"
           id={id + "-translation-panel"}
           role="tabpanel"
           aria-labelledby={id + "-translation"}
           hidden={tab !== "translation"}
           tabIndex={0}
-          onPointerDown={(event) => {
-            if (!event.isPrimary || event.button !== 0) return;
-            suppressClick.current = false;
-            start.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-          }}
-          onPointerCancel={() => { start.current = null; }}
-          onPointerUp={(event) => {
-            const origin = start.current;
-            start.current = null;
-            if (!origin || event.pointerId !== origin.id) return;
-            const dx = event.clientX - origin.x;
-            if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(event.clientY - origin.y)) return;
-            suppressClick.current = true;
-            const target = dx > 0 ? next : previous;
-            if (target) go(target);
-          }}
-          onClickCapture={(event) => {
-            if (!suppressClick.current || event.detail === 0) return;
-            suppressClick.current = false;
-            event.preventDefault();
-            event.stopPropagation();
-          }}
         >
+          <nav className="ayah-translation-navigation" aria-label="Translation ayah navigation">
+            <button type="button" disabled={!previous} onClick={() => previous && go(previous)}><ChevronLeft size={17} />Previous ayah</button>
+            <button type="button" disabled={!next} onClick={() => next && go(next)}>Next ayah<ChevronRight size={17} /></button>
+          </nav>
+          <div ref={panel} className="ayah-translation-content" tabIndex={0} aria-label="Translation text">
           <p className="ayah-translation-reference" aria-live="polite">{reference(verse)}</p>
           <p className="ayah-translation-arabic" dir="rtl" lang="ar">{verseText(verse)}</p>
           <Translation key={verse} verse={verse} />
-          <nav className="ayah-translation-navigation" aria-label="Translation ayah navigation">
-            <button type="button" className="library-text-button" disabled={!previous} onClick={() => previous && go(previous)}><ChevronLeft size={17} />Previous ayah</button>
-            <button type="button" className="library-text-button" disabled={!next} onClick={() => next && go(next)}>Next ayah<ChevronRight size={17} /></button>
-          </nav>
+          </div>
         </div>
-        <div className="ayah-tafsir-panel" id={id + "-tafsir-panel"} role="tabpanel" aria-labelledby={id + "-tafsir"} hidden={tab !== "tafsir"} />
+        <div className="ayah-tafsir-panel" id={id + "-tafsir-panel"} role="tabpanel" aria-labelledby={id + "-tafsir"} hidden={tab !== "tafsir"}>
+          {tab === 'tafsir' && <TafsirPanel verse={verse} go={go} prepareNavigation={prepareStudyNavigation}/>}
+        </div>
       </div>
     </Dialog>
   );

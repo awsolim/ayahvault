@@ -1,0 +1,53 @@
+.surah-study { max-width: 760px; margin: 0 auto; padding: 30px 24px 64px; }
+.study-back { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--blue); padding: 8px 0; font: inherit; text-decoration: none; cursor: pointer; }
+.study-title { margin: 30px 0 24px; }
+.study-title > span { display: block; font: 34px/1.7 Uthmanic, serif; color: var(--ink); }
+.study-title h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 500; margin: 6px 0; letter-spacing: -.035em; }
+.study-title > p { color: var(--muted); font-size: 14px; margin: 8px 0; }
+.study-page-tabs { display: flex; align-items: center; gap: 22px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; }
+.study-page-tabs a { padding: 12px 0; font-size: 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.study-page-tabs a[aria-current=page] { color: var(--blue); border-color: var(--blue); }
+.study-page-tabs a:last-child { margin-left: auto; font-size: 12px; }
+.study-source { display: grid; gap: 8px; margin: 0 0 22px; font-size: 13px; color: var(--muted); }
+.study-source select { width: 100%; min-width: 0; min-height: 44px; font: inherit; font-size: 14px; color: var(--ink); padding: 10px 12px; border: 1px solid #cbd3e6; border-radius: 7px; background: #f6f8fc; }
+.study-prose { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 1.85; overflow-wrap: anywhere; }
+.study-prose p { margin: 0 0 1.1em; }
+.study-prose h3 { font-size: 1.15em; line-height: 1.45; margin: 1.6em 0 .7em; font-weight: 600; }
+.study-prose > :first-child { margin-top: 0; }
+.study-prose blockquote { margin: 1.2em 0; padding-inline-start: 18px; border-inline-start: 2px solid #cfb879; font-style: italic; }
+.study-prose.study-arabic { font-family: Uthmanic, serif; font-size: 24px; line-height: 2; }
+.study-reference, .study-source-note { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 16px 0; }
+.study-section-heading { font-size: 18px; line-height: 1.5; font-weight: 500; margin: 24px 0; }
+.study-ayah { font: 25px/2 Uthmanic, serif; margin: 18px 0 24px; }
+.study-selected-ayah { margin: 14px 0 22px; }
+.study-selected-ayah summary { font-size: 13px; color: var(--blue); cursor: pointer; padding: 6px 0; }
+.study-attribution { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 18px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.study-attribution a { display: inline-flex; gap: 6px; align-items: center; color: var(--blue); }
+.study-pagination { display: flex; justify-content: space-between; gap: 12px; margin: 28px 0 12px; }
+.study-pagination button { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--blue); padding: 10px 0; cursor: pointer; font: inherit; font-size: 13px; }
+.study-pagination button:disabled { opacity: .4; cursor: default; }
+.study-reading-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; margin: 16px 0; }
+.study-reading-links a { color: var(--blue); }
+.tafsir-reader { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.tafsir-reader > .study-source { flex: none; margin: 12px var(--ayah-drawer-gutter); }
+.tafsir-reading { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--ayah-drawer-gutter) calc(24px + env(safe-area-inset-bottom,0px)); }
+.tafsir-reading .study-prose { font-size: 17px; }
+.tafsir-reading .study-arabic { font-size: 23px; }
+.study-empty { line-height: 1.8; color: var(--muted); margin: 24px 0; }
+.study-retry { border: 0; background: none; padding: 20px 0; color: var(--blue); cursor: pointer; }
+.study-original { margin: 24px 0; line-height: 1.8; }
+.study-original > a { display: inline-flex; padding: 10px 18px; border-radius: 6px; background: var(--blue); color: white; text-decoration: none; }
+.surah-list > li { position: relative; padding-right: 40px; }
+.surah-list > li .surah-overview-link { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 36px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: 50%; }
+.surah-overview-link:hover { background: #edf1f9; color: var(--blue); }
+.reader-surah-study { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.reader-surah-study > a { display: grid; place-items: center; color: var(--muted); flex: none; width: 28px; height: 36px; }
+@media(max-width: 480px) {
+ .surah-study { padding-inline: 22px; }
+ .surah-list > li { padding-right: 32px; }
+ .surah-list > li .surah-overview-link { width: 28px; }
+ .surah-list > li .surah-row { grid-template-columns: 24px minmax(0,1fr) max-content 22px; gap: 8px; }
+ .reader-surah-study { gap: 0; }
+ .reader-surah-study > a { width: 24px; }
+ .reader-surah-study .surah-selector { min-width: 0; }
+}

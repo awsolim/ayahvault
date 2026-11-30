@@ -204,7 +204,7 @@ test('the reader anchors actions to the ayah and keeps navigation on the Mushaf'
  await expect(ayah).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('translation swipes cross page boundaries and highlight the displayed ayah', async ({ page, context }) => {
+test('translation taps cross page boundaries while vertical scrolling leaves the ayah unchanged', async ({ page, context }) => {
  await page.route('**/api.alquran.cloud/**', route => {
    const verse = route.request().url().split('/').at(-2);
    const longerText = verse === '2:6' ? ' A longer translation that needs room to scroll.'.repeat(24) : '';
@@ -225,36 +225,42 @@ test('translation swipes cross page boundaries and highlight the displayed ayah'
  await expect(drawer.getByText('Tafsir coming soon')).toHaveCount(0);
  expect(await drawer.boundingBox()).toEqual(drawerBox);
  await drawer.getByRole('tab', { name: 'Translation' }).click();
- const cdp = await context.newCDPSession(page);
- async function swipe(right: boolean, y: number) {
-   const { x, width } = (await translation.boundingBox())!;
-   const start = x + width * (right ? 0.25 : 0.75);
-   const end = x + width * (right ? 0.75 : 0.25);
-   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: start, y }] });
-   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: end, y }] });
-   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
- }
- const arabicBox = (await arabic.boundingBox())!;
- await swipe(true, arabicBox.y + arabicBox.height / 2);
+ const content = drawer.getByLabel('Translation text', {exact:true});
+ const next = drawer.getByRole('button', {name:'Next ayah',exact:true});
+ const previous = drawer.getByRole('button', {name:'Previous ayah',exact:true});
+ expect((await next.boundingBox())!.x).toBeGreaterThan((await previous.boundingBox())!.x);
+ const navigation = await drawer.getByRole('navigation', {name:'Translation ayah navigation'}).boundingBox();
+ await next.tap();
  await expect(translation.getByText('English for 2:6')).toBeVisible();
  expect(await drawer.boundingBox()).toEqual(drawerBox);
- await translation.evaluate(el => { el.scrollTop = 120; });
- expect(await translation.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
- expect(await drawer.boundingBox()).toEqual(drawerBox);
- await expect(page.locator('.reading-page:not([inert]) [aria-label="Select ayah 2:6"]')).toHaveAttribute('aria-pressed', 'true');
+ await content.evaluate(el => {el.scrollTop = 180;});
+ expect(await content.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+ const cdp = await context.newCDPSession(page);
+ const area = (await content.boundingBox())!;
+ await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:area.x+area.width*.7,y:area.y+area.height*.8}]});
+ await cdp.send('Input.dispatchTouchEvent', {type:'touchMove',touchPoints:[{x:area.x+area.width*.6,y:area.y+area.height*.3}]});
+ await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+ // Let the browser finish native scroll momentum before starting a new tap.
+ await expect.poll(()=>content.evaluate(async el=>{
+   const before=el.scrollTop;
+   await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+   return Math.abs(el.scrollTop-before);
+ })).toBeLessThan(.1);
+ await expect(translation.locator('.ayah-translation-reference')).toHaveText('Al-Baqarah 6');
+ expect(await drawer.getByRole('navigation', {name:'Translation ayah navigation'}).boundingBox()).toEqual(navigation);
+ await expect(next).toBeVisible();
+ await expect(previous).toBeVisible();
+ await page.screenshot({path:'test-results/translation-tap-navigation-phone.png'});
  const stream = page.locator('.reading-stream');
  const expectScrolledTo = (n: number) => expect.poll(() => stream.evaluate(el => 604 - el.scrollLeft / el.clientWidth)).toBeCloseTo(n, 1);
  await expectScrolledTo(3);
- const panelBox = (await translation.boundingBox())!;
- await swipe(false, panelBox.y + 45);
+ await previous.tap();
  await expect(translation.getByText('English for 2:5')).toBeVisible();
  await expect(page.locator('.reading-page:not([inert]) [aria-label="Select ayah 2:5"]')).toHaveAttribute('aria-pressed', 'true');
  await expectScrolledTo(2);
- expect(await translation.evaluate(el => el.scrollTop)).toBe(0);
- const navigation = (await drawer.getByRole('navigation').boundingBox())!;
- const blankY = panelBox.y + panelBox.height - 18;
- expect(blankY).toBeGreaterThan(navigation.y + navigation.height);
- await swipe(true, blankY);
+ expect(await content.evaluate(el => el.scrollTop)).toBe(0);
+ expect(await drawer.boundingBox()).toEqual(drawerBox);
+ await next.tap();
  await expect(translation.locator('.ayah-translation-reference')).toHaveText('Al-Baqarah 6');
 });
 

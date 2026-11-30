@@ -20,6 +20,13 @@ with configurable concealment, cumulative reveals, partial prompts, and a shared
 generator. Its visibility preference persists on the device; practice progress
 stays in the current tab/session.
 
+## Tafsir and surah overviews
+
+Open Ayah Information → Tafsir to select a commentary source. Surah information
+buttons in the index and mushaf open a separate overview, with continuous source
+reading and passage navigation. Source files load and cache on demand without an
+account. See [source coverage, import scripts, and known text limitations](docs/tafsir.md).
+
 ## Mutashabihat Library
 
 The Library groups ayahs into comparison entries with connected word-range marks,
