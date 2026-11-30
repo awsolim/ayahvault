@@ -220,6 +220,8 @@ test('translation taps cross page boundaries while vertical scrolling leaves the
  await expect(arabic).not.toBeEmpty();
  await expect(translation.locator('.ayah-translation-reference')).toHaveText('Al-Baqarah 5');
  const drawerBox = await drawer.boundingBox();
+ expect(drawerBox!.y).toBeLessThan(page.viewportSize()!.height*.25);
+ expect(drawerBox!.y).toBeGreaterThan(90);
  await drawer.getByRole('tab', { name: 'Tafsir' }).click();
  await expect(drawer.getByRole('tabpanel', { name: 'Tafsir' })).toBeVisible();
  await expect(drawer.getByText('Tafsir coming soon')).toHaveCount(0);
@@ -230,7 +232,11 @@ test('translation taps cross page boundaries while vertical scrolling leaves the
  const previous = drawer.getByRole('button', {name:'Previous ayah',exact:true});
  expect((await next.boundingBox())!.x).toBeGreaterThan((await previous.boundingBox())!.x);
  const navigation = await drawer.getByRole('navigation', {name:'Translation ayah navigation'}).boundingBox();
- await next.tap();
+ async function tapHalf(right:boolean) {
+   const box=(await content.boundingBox())!;
+   await content.tap({position:{x:box.width*(right?.8:.2),y:box.height-20}});
+ }
+ await tapHalf(true);
  await expect(translation.getByText('English for 2:6')).toBeVisible();
  expect(await drawer.boundingBox()).toEqual(drawerBox);
  await content.evaluate(el => {el.scrollTop = 180;});
@@ -254,14 +260,24 @@ test('translation taps cross page boundaries while vertical scrolling leaves the
  const stream = page.locator('.reading-stream');
  const expectScrolledTo = (n: number) => expect.poll(() => stream.evaluate(el => 604 - el.scrollLeft / el.clientWidth)).toBeCloseTo(n, 1);
  await expectScrolledTo(3);
- await previous.tap();
+ await tapHalf(false);
  await expect(translation.getByText('English for 2:5')).toBeVisible();
  await expect(page.locator('.reading-page:not([inert]) [aria-label="Select ayah 2:5"]')).toHaveAttribute('aria-pressed', 'true');
  await expectScrolledTo(2);
  expect(await content.evaluate(el => el.scrollTop)).toBe(0);
  expect(await drawer.boundingBox()).toEqual(drawerBox);
- await next.tap();
+ await tapHalf(true);
  await expect(translation.locator('.ayah-translation-reference')).toHaveText('Al-Baqarah 6');
+ // Selecting a passage of text must not navigate when the pointer is released.
+ await content.evaluate(el=>{
+   const text=el.querySelector('p[lang=en]')!.firstChild!;
+   const range=document.createRange();range.setStart(text,0);range.setEnd(text,12);
+   const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);
+   el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true,pointerId:9,button:0,clientX:100,clientY:400}));
+   el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,isPrimary:true,pointerId:9,button:0,clientX:100,clientY:400}));
+ });
+ await expect(translation.locator('.ayah-translation-reference')).toHaveText('Al-Baqarah 6');
+ await page.evaluate(()=>window.getSelection()?.removeAllRanges());
 });
 
 test('play settings accept typed and picked ranges and repeat ayahs and ranges', async ({ page }) => {

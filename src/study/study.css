@@ -1,8 +1,9 @@
 .surah-study { max-width: 760px; margin: 0 auto; padding: 30px 24px 64px; }
 .study-back { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--blue); padding: 8px 0; font: inherit; text-decoration: none; cursor: pointer; }
-.study-title { margin: 30px 0 24px; }
-.study-title > span { display: block; font: 34px/1.7 Uthmanic, serif; color: var(--ink); }
-.study-title h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 500; margin: 6px 0; letter-spacing: -.035em; }
+.study-title { margin: 18px 0 16px; }
+.study-names { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.study-names > span { flex: none; white-space: nowrap; font: clamp(26px, 5vw, 34px)/1.5 Uthmanic, serif; color: var(--ink); }
+.study-title h1 { font-size: clamp(22px, 4.8vw, 36px); font-weight: 500; margin: 6px 0; letter-spacing: -.035em; }
 .study-title > p { color: var(--muted); font-size: 14px; margin: 8px 0; }
 .study-page-tabs { display: flex; align-items: center; gap: 22px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; }
 .study-page-tabs a { padding: 12px 0; font-size: 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
@@ -12,12 +13,13 @@
 .study-source select { width: 100%; min-width: 0; min-height: 44px; font: inherit; font-size: 14px; color: var(--ink); padding: 10px 12px; border: 1px solid #cbd3e6; border-radius: 7px; background: #f6f8fc; }
 .study-prose { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 1.85; overflow-wrap: anywhere; }
 .study-prose p { margin: 0 0 1.1em; }
+.study-prose .study-verse-translation { color: #284a9f; font-weight: 700; }
 .study-prose h3 { font-size: 1.15em; line-height: 1.45; margin: 1.6em 0 .7em; font-weight: 600; }
 .study-prose > :first-child { margin-top: 0; }
 .study-prose blockquote { margin: 1.2em 0; padding-inline-start: 18px; border-inline-start: 2px solid #cfb879; font-style: italic; }
 .study-prose.study-arabic { font-family: Uthmanic, serif; font-size: 24px; line-height: 2; }
 .study-reference, .study-source-note { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 16px 0; }
-.study-section-heading { font-size: 18px; line-height: 1.5; font-weight: 500; margin: 24px 0; }
+.study-section-heading { font-size: 13px; line-height: 1.5; font-weight: 400; color: var(--muted); margin: 16px 0; }
 .study-ayah { font: 25px/2 Uthmanic, serif; margin: 18px 0 24px; }
 .study-selected-ayah { margin: 14px 0 22px; }
 .study-selected-ayah summary { font-size: 13px; color: var(--blue); cursor: pointer; padding: 6px 0; }
@@ -28,10 +30,17 @@
 .study-pagination button:disabled { opacity: .4; cursor: default; }
 .study-reading-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; margin: 16px 0; }
 .study-reading-links a { color: var(--blue); }
-.tafsir-reader { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.tafsir-reader > .study-source { flex: none; margin: 12px var(--ayah-drawer-gutter); }
-.tafsir-reading { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--ayah-drawer-gutter) calc(24px + env(safe-area-inset-bottom,0px)); }
+.tafsir-reader { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px var(--ayah-drawer-gutter) calc(24px + env(safe-area-inset-bottom,0px)); }
+.tafsir-reader > .study-source { grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 10px; margin: 0 0 6px; }
+.tafsir-reader > .study-source > span { white-space: nowrap; font-size: 12px; }
+.tafsir-reader > .study-source select { font-size: 13px; padding-inline: 8px; }
+.tafsir-reading { min-width: 0; }
+.study-context-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 14px; font-size: 12px; }
+.study-context-row > a { flex: none; color: var(--blue); padding-block: 6px; }
+.study-context-row .study-selected-ayah { margin: 0; min-width: 0; }
+.study-context-row .study-selected-ayah[open] { flex: 1; }
 .tafsir-reading .study-prose { font-size: 17px; }
+.tafsir-reading .study-prose h3 { font-size: 1.12em; line-height: 1.45; }
 .tafsir-reading .study-arabic { font-size: 23px; }
 .study-empty { line-height: 1.8; color: var(--muted); margin: 24px 0; }
 .study-retry { border: 0; background: none; padding: 20px 0; color: var(--blue); cursor: pointer; }

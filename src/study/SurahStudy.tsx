@@ -25,7 +25,7 @@ export default function SurahStudy({overview=false}:{overview?:boolean}) {
  return <article className="surah-study">
   <Seo title={chapter.name+' · '+(overview?'Surah Overview':'Tafsir')}/>
   {location.state?.returnTo?<button className="study-back" onClick={()=>navigate(-1)}><ArrowLeft size={18}/>Back to reading</button>:<Link className="study-back" to="/"><ArrowLeft size={18}/>Surahs</Link>}
-  <header className="study-title"><span lang="ar" dir="rtl">{chapter.arabic}</span><h1>{chapter.name}</h1><p>{overview?'Surah Overview':'Tafsir'} · {chapter.verses} ayahs · {chapter.revelation==='makkah'?'Makkan':'Madinan'}</p></header>
+  <header className="study-title"><div className="study-names"><h1>{chapter.name}</h1><span lang="ar" dir="rtl">{chapter.arabic}</span></div><p>{overview?'Surah Overview':'Tafsir'} · {chapter.verses} ayahs · {chapter.revelation==='makkah'?'Makkan':'Madinan'}</p></header>
   <nav className="study-page-tabs" aria-label="Surah study"><Link aria-current={overview?'page':undefined} to={`/surah/${surah}/overview${source?'?source='+source.id:''}`} replace state={location.state}>Overview</Link><Link aria-current={!overview?'page':undefined} to={`/surah/${surah}/study${source?'?source='+source.id:''}`} replace state={location.state}>Commentary</Link><Link to={'/mushaf?surah='+surah}>Read in Mushaf</Link></nav>
   {catalog.error?<button className="study-retry" onClick={catalog.retry}>Couldn’t load sources. Retry</button>:!catalog.data?<Spinner/>:!source?<p className="study-empty">No standalone introduction is available for this surah yet. <Link to={`/surah/${surah}/study`}>Read its commentary</Link>.</p>:<>
    <label className="study-source">{overview?'Overview source':'Tafsir source'}<select aria-label={overview?"Overview source":"Tafsir source"} value={source.id} onChange={e=>{saveSource(overview?'overview':'tafsir',e.target.value);setParams({source:e.target.value},{replace:true,state:location.state});}}>{sources.map(s=><option key={s.id} value={s.id}>{s.name} · {s.language==='ar'?'العربية':'English'}</option>)}</select></label>
@@ -46,7 +46,7 @@ function SurahContent({source,surah,overview,sectionId,changeSection}:{source:St
  return <>
   {!overview&&sections.length>1&&<label className="study-source">Passage<select aria-label="Passage" value={section.id} onChange={e=>changeSection(e.target.value)}>{sections.map(s=><option key={s.id} value={s.id}>{sectionReference(surah,s)}{s.title?' · '+s.title:''}</option>)}</select></label>}
   <div ref={top} className="study-content-start">
-   {!overview&&<h2 className="study-section-heading">{sectionReference(surah,section)}{section.title?' · '+section.title:''}</h2>}
+   {!overview&&<h2 className="study-section-heading">{sectionReference(surah,section)}</h2>}
    {data.originalOnly&&data.original?<OriginalDocument url={data.original}/>:<StudyText section={section} language={source.language}/>}
   </div>
   {!overview&&sections.length>1&&<nav className="study-pagination" aria-label="Commentary navigation"><button disabled={index===0} onClick={()=>changeSection(sections[index-1].id)}>Previous passage</button><button disabled={index===sections.length-1} onClick={()=>changeSection(sections[index+1].id)}>Next passage</button></nav>}

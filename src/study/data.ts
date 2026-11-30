@@ -18,7 +18,7 @@ export function useStudyData<T>(path: string) {
   return {data:result.path===path?result.data:cache.get(path) as T|undefined,error:result.path===path&&result.error,retry:()=>{cache.delete(path);setAttempt(a=>a+1);}};
 }
 export const useStudyCatalog = () => useStudyData<StudySource[]>('catalog.json');
-export const useStudyDocument = (source:string,surah:number) => useStudyData<StudyDocument>(`${source}/${surah}.json`);
+export const useStudyDocument = (source:string,surah:number) => useStudyData<StudyDocument>(`${source}/${surah}.json${source==='ibn-kathir'?'?format=2':''}`);
 export function preferredSource(kind:'tafsir'|'overview') {
   try{return localStorage.getItem('ayahvault-study-'+kind)||'';}catch{return '';}
 }

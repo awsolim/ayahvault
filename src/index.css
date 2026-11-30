@@ -373,7 +373,8 @@ html:has(.reading-shell), body:has(.reading-shell) { overscroll-behavior-x: none
 .play-settings-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 16px; }
 .library-dialog.ayah-information-drawer {
   --ayah-drawer-gutter: clamp(20px, 5vw, 24px);
-  height: clamp(18rem, 62svh, 38rem);
+  height: calc(100svh - clamp(112px, 23svh, 180px));
+  max-height: calc(100svh - 112px);
   overflow: hidden;
 }
 .ayah-information-drawer .dialog-content {

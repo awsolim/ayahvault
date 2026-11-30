@@ -30,10 +30,29 @@ test('all imported references are valid and source gaps remain explicit',async()
     else assert.equal(section.start,undefined);
    }
    assert.equal(source.overviews.includes(chapter.id),data.sections.some(s=>s.kind==='overview'));
-   if(source.id==='muyassar'||source.id==='baghawi')for(let ayah=1;ayah<=chapter.verses;ayah++)assert.ok(passageFor(data.sections,ayah));
+   if(source.id==='muyassar'||source.id==='baghawi'||source.id==='ibn-kathir')for(let ayah=1;ayah<=chapter.verses;ayah++)assert.ok(passageFor(data.sections,ayah));
    if(source.id==='saadi'&&chapter.id===26)assert.equal(passageFor(data.sections,1),undefined);
-   if(source.id==='ibn-kathir'&&chapter.id===2)assert.equal(passageFor(data.sections,27),undefined);
+   if(source.id==='ibn-kathir'&&chapter.id===2)assert.ok(passageFor(data.sections,27));
    if(data.originalOnly){assert.ok(data.original.startsWith('https://archive.org/'));assert.ok(data.sections.filter(s=>s.kind==='passage').every(s=>!s.blocks.length));}
+  }
+ }
+});
+test('Ibn Kathir retains source headings and emphasizes only the leading verse translation',async()=>{
+ const document=await json('public/study/ibn-kathir/2.json');
+ const section=passageFor(document.sections,14);
+ assert.equal(section.start,14);assert.equal(section.end,15);
+ assert.ok(section.blocks.some(b=>b.type==='heading'&&b.text==="The Hypocrites' Cunning and Deceit"));
+ assert.ok(section.blocks.some(b=>b.type==='heading'&&b.text==='Human and Jinn Devils'));
+ const quotation=section.blocks.find(b=>b.text.startsWith('(But when they are alone with their Shayatin)'));
+ assert.equal(quotation.parts[0].text,'(But when they are alone with their Shayatin)');
+ assert.equal(quotation.parts[0].emphasis,'verse-translation');
+ assert.ok(quotation.parts[1].text.startsWith(', meaning'));
+ assert.equal(quotation.parts[1].emphasis,undefined);
+ for(let surah=1;surah<=114;surah++){
+  const data=await json(`public/study/ibn-kathir/${surah}.json`);
+  assert.equal(data.format,2);
+  for(const section of data.sections)for(const block of section.blocks){
+   if(block.parts)assert.equal(block.parts.map(p=>p.text).join(''),block.text);
   }
  }
 });

@@ -17,7 +17,7 @@ export default defineConfig({
         // Page artwork is cached on demand, never in the app-shell download.
         globIgnores: ['**/mushaf/**', '**/study/**'],
         runtimeCaching: [{
-          urlPattern: /\/study\/.*\.json$/,
+          urlPattern: /\/study\/.*\.json(?:\?.*)?$/,
           handler: 'StaleWhileRevalidate',
           options: {
             cacheName: 'ayahvault-study-v1',

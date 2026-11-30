@@ -1,5 +1,25 @@
 import {test,expect} from '@playwright/test';
 
+test('Ibn Kathir renders original subtitles and limits blue emphasis to verse translations',async({page})=>{
+ await page.route('**/api.alquran.cloud/**',route=>route.fulfill({json:{data:{text:'Translation preview.'}}}));
+ await page.goto('/mushaf?ayah=2:14');
+ await page.getByRole('button',{name:'Select ayah 2:14',exact:true}).press('Enter');
+ await page.getByRole('button',{name:'Ayah Information',exact:true}).click();
+ await page.getByRole('tab',{name:'Tafsir',exact:true}).click();
+ const reading=page.locator('.tafsir-reader');
+ await expect(reading.getByRole('heading',{name:"The Hypocrites' Cunning and Deceit",exact:true})).toBeVisible();
+ await expect(reading.getByRole('heading',{name:'Human and Jinn Devils',exact:true})).toBeVisible();
+ const quotation=reading.locator('.study-verse-translation').filter({hasText:'But when they are alone with their Shayatin'});
+ await expect(quotation).toHaveText('(But when they are alone with their Shayatin)');
+ await expect(quotation).toHaveCSS('font-weight','700');
+ await expect(quotation).toHaveCSS('color','rgb(40, 74, 159)');
+ const paragraph=quotation.locator('..');
+ await expect(paragraph).toContainText(', meaning, if they are alone with their devils');
+ expect(await paragraph.evaluate(el=>getComputedStyle(el).color)).not.toBe('rgb(40, 74, 159)');
+ await quotation.scrollIntoViewIfNeeded();
+ await page.screenshot({path:'test-results/ibn-kathir-formatting-phone.png'});
+});
+
 test('Arabic surah names stay on one line without overflowing on small phones',async({page})=>{
  await page.goto('/');
  await expect(page.locator('.surah-arabic')).toHaveCount(114);
@@ -46,10 +66,33 @@ test('ayah tafsir switches sources, preserves passage navigation, and restores t
  await select.selectOption('saadi');
  await expect(page.locator('.tafsir-reading .study-prose')).toHaveAttribute('dir','rtl');
  await select.selectOption('shade');
- await expect(page.locator('.study-reference')).toContainText('2:253–257');
+ await expect(page.locator('.study-selected-ayah summary')).toContainText('2:253–257');
+ const reading=page.locator('.tafsir-reader');
+ await expect(reading.getByRole('link',{name:'Surah Overview',exact:true})).toHaveCount(0);
+ await expect(reading.locator('.study-reference')).toHaveCount(0);
+ const label=await reading.locator('.study-source > span').boundingBox();
+ const selectBounds=await select.boundingBox();
+ expect(Math.abs(label!.y+label!.height/2-selectBounds!.y-selectBounds!.height/2)).toBeLessThan(2);
+ const title=page.getByRole('dialog',{name:'Ayah Information'}).getByRole('heading',{name:'Ayah Information'});
+ const titleBounds=await title.boundingBox();
+ await reading.evaluate(el=>{el.scrollTop=200;});
+ expect((await select.boundingBox())!.y+selectBounds!.height).toBeLessThan((await reading.boundingBox())!.y);
+ expect(await title.boundingBox()).toEqual(titleBounds);
+ await reading.evaluate(el=>{el.scrollTop=0;});
+ const readingBox=(await reading.boundingBox())!;
+ await reading.tap({position:{x:readingBox.width*.85,y:readingBox.height-24}});
+ await expect(page.locator('.study-selected-ayah summary')).toHaveAttribute('title','Show selected ayah 2:256');
+ await reading.tap({position:{x:readingBox.width*.15,y:readingBox.height-24}});
+ await expect(page.locator('.study-selected-ayah summary')).toHaveAttribute('title','Show selected ayah 2:255');
  await page.screenshot({path:'test-results/ayah-tafsir-phone.png'});
- await page.getByRole('link',{name:'Read continuously',exact:true}).click();
+ await page.getByRole('link',{name:'Read in full page',exact:true}).click();
  await expect(page.getByLabel('Passage',{exact:true})).toHaveValue('passage-253');
+ const names=page.locator('.study-names');
+ const english=await names.locator('h1').boundingBox();
+ const arabic=await names.locator('[lang=ar]').boundingBox();
+ expect(Math.min(english!.y+english!.height,arabic!.y+arabic!.height)-Math.max(english!.y,arabic!.y)).toBeGreaterThan(10);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.screenshot({path:'test-results/tafsir-full-page-phone.png'});
  await page.getByRole('button',{name:'Back to reading',exact:true}).click();
  await expect(page.getByLabel('Mushaf page')).toHaveValue('42');
  await expect(page.getByRole('button',{name:'Select ayah 2:255',exact:true})).toBeVisible();
@@ -60,17 +103,18 @@ test('ayah tafsir switches sources, preserves passage navigation, and restores t
 
 test('missing entries, failed requests, and scanned chapters never display substituted commentary',async({page})=>{
  let fail=true;
- await page.route('**/study/ibn-kathir/2.json',async route=>{if(fail)await route.fulfill({status:503,body:'Unavailable'});else await route.continue();});
+ await page.route('**/study/ibn-kathir/2.json*',async route=>{if(fail)await route.fulfill({status:503,body:'Unavailable'});else await route.continue();});
  await page.goto('/surah/2/study?source=ibn-kathir');
  await expect(page.getByRole('button',{name:'Couldn’t load this source. Retry'})).toBeVisible();
  fail=false;
  await page.getByRole('button',{name:'Couldn’t load this source. Retry'}).click();
  await expect(page.locator('.study-prose')).toBeVisible();
- await page.goto('/mushaf?ayah=2:27');
- await page.getByRole('button',{name:'Select ayah 2:27',exact:true}).press('Enter');
+ await page.goto('/mushaf?ayah=26:1');
+ await page.getByRole('button',{name:'Select ayah 26:1',exact:true}).press('Enter');
  await page.getByRole('button',{name:'Ayah Information',exact:true}).click();
  await page.getByRole('tab',{name:'Tafsir',exact:true}).click();
- await expect(page.locator('.study-empty')).toContainText('no mapped commentary for 2:27');
+ await page.getByLabel('Tafsir source',{exact:true}).selectOption('saadi');
+ await expect(page.locator('.study-empty')).toContainText('no mapped commentary for 26:1');
  await page.goto('/surah/40/study?source=shade');
  await expect(page.getByRole('link',{name:'Open original PDF',exact:true})).toHaveAttribute('href',/surah-040_ghafir\.pdf$/);
  await expect(page.locator('.study-prose')).toHaveCount(0);

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
 import Dialog from "../../library/Dialog";
 import { reference, verseText } from "../../library/quran";
 import { cachedAyahTranslation, getAyahTranslation } from "../../lib/ayahTranslation";
@@ -33,9 +33,40 @@ export default function TranslationDrawer({ verse, previous, next, go, close, pr
   const [tab, setTab] = useState<"translation" | "tafsir">("translation");
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const tap = useRef<{pointer: number; x: number; y: number; started: number} | null>(null);
+  const interactive = 'a, button, select, input, textarea, summary, label, [contenteditable=true]';
+  const isControl = (target: EventTarget) => target instanceof Element && !!target.closest(interactive);
+  const navigationHandlers: HTMLAttributes<HTMLDivElement> = {
+    onPointerDown: event => {
+      tap.current = event.isPrimary && event.button === 0 && !isControl(event.target)
+        ? {pointer:event.pointerId, x:event.clientX, y:event.clientY, started:performance.now()} : null;
+    },
+    onPointerMove: event => {
+      if(tap.current && Math.hypot(event.clientX-tap.current.x,event.clientY-tap.current.y)>8) tap.current=null;
+    },
+    onPointerCancel: () => {tap.current=null;},
+    onContextMenu: () => {tap.current=null;},
+    onScrollCapture: () => {tap.current=null;},
+    onPointerUp: event => {
+      const origin=tap.current;
+      tap.current=null;
+      if(!origin || origin.pointer!==event.pointerId || performance.now()-origin.started>450
+        || Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>8
+        || isControl(event.target) || window.getSelection()?.isCollapsed===false) return;
+      const bounds=event.currentTarget.getBoundingClientRect();
+      const target=event.clientX<bounds.left+bounds.width/2?previous:next;
+      if(target)go(target);
+    },
+    onKeyDown: event => {
+      if(isControl(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target=event.key==='ArrowLeft'?previous:event.key==='ArrowRight'?next:undefined;
+      if(target){event.preventDefault();go(target);}
+    },
+  };
   useLayoutEffect(() => {
+    tap.current=null;
     if (panel.current) panel.current.scrollTop = 0;
-  }, [verse]);
+  }, [verse, tab]);
 
   return (
     <Dialog title="Ayah Information" className="ayah-information-drawer" close={close}>
@@ -64,10 +95,12 @@ export default function TranslationDrawer({ verse, previous, next, go, close, pr
           ))}
         </div>
         <div
+          {...navigationHandlers}
           className="ayah-translation-panel"
           id={id + "-translation-panel"}
           role="tabpanel"
           aria-labelledby={id + "-translation"}
+          aria-description="Tap the left half for the previous ayah or the right half for the next ayah. Scroll vertically to read."
           hidden={tab !== "translation"}
           tabIndex={0}
         >
@@ -81,7 +114,7 @@ export default function TranslationDrawer({ verse, previous, next, go, close, pr
           <Translation key={verse} verse={verse} />
           </div>
         </div>
-        <div className="ayah-tafsir-panel" id={id + "-tafsir-panel"} role="tabpanel" aria-labelledby={id + "-tafsir"} hidden={tab !== "tafsir"}>
+        <div {...navigationHandlers} className="ayah-tafsir-panel" id={id + "-tafsir-panel"} role="tabpanel" aria-labelledby={id + "-tafsir"} hidden={tab !== "tafsir"}>
           {tab === 'tafsir' && <TafsirPanel verse={verse} go={go} prepareNavigation={prepareStudyNavigation}/>}
         </div>
       </div>

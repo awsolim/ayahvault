@@ -5,10 +5,18 @@ text; source preferences persist on the device, independently for tafsir and
 introductions. Neither reading route requires an account. A missing entry is
 reported explicitly, never substituted with an adjacent verse's commentary.
 
-The Translation tab has fixed tap controls above its scrollable text: previous
-ayah on the left, next ayah on the right. Horizontal swipe recognition is removed
-so vertical and diagonal text scrolling cannot accidentally change the ayah.
-Changing ayahs resets the text scroll position while keeping the drawer fixed.
+The larger Ayah Information drawer leaves a narrow strip of the mushaf visible.
+Both reading tabs accept a short tap anywhere in the left half for the previous
+ayah or the right half for the next. The Translation tab also keeps explicit
+navigation controls above its scrollable text. Drags, scrolls, long presses,
+selections and interactive controls are excluded from area navigation. Arrow
+keys also navigate while the reading area is focused. Changing ayahs resets the
+text scroll position while keeping the drawer fixed.
+
+In the tafsir drawer the source label and selector share a compact row and scroll
+with the commentary. One expandable passage reference replaces the separate
+range and selected-ayah labels. **Read in full page** opens continuous reading;
+the Surah Overview entry points remain in the surah index and mushaf header.
 
 The information button beside each surah and in the mushaf toolbar opens
 `/surah/:surah/overview`. The source picker includes only sources with an actual
@@ -30,7 +38,7 @@ The four Mutqin imports are the existing `lib/study/generated/tafsirs` files:
 
 | Source | Language | Coverage in this import |
 |---|---|---|
-| Ibn Kathir, abridged | English | 114 surah files, 205 missing ayah entries |
+| Ibn Kathir, abridged | English | All 6,236 ayahs, original structured headings |
 | As-Sa‘di | Arabic | 114 surah files, missing 26:1, 35:23, 68:41 |
 | Al-Muyassar | Arabic | All 6,236 ayahs |
 | Al-Baghawi | Arabic | All 6,236 ayahs |
@@ -38,10 +46,26 @@ The four Mutqin imports are the existing `lib/study/generated/tafsirs` files:
 These are dataset availability limits, not claims that the original works lack
 commentary. Consecutive identical entries are grouped using their actual verse
 keys. References quoted inside commentary never expand the imported coverage.
-The Arabic source database is Abdallah-Mekky/Quran-Database; the English dataset
-was imported in Mutqin from Quran Foundation resource 169. The original Mutqin
-English import had already flattened HTML headings; this release preserves that
-text, rather than inventing heading boundaries.
+The Arabic source database is Abdallah-Mekky/Quran-Database.
+
+Ibn Kathir now uses resource 169's original publisher HTML rather than Mutqin's
+flattened text. Headings are derived exclusively from real heading tags. It is
+converted to inert paragraph/heading blocks and rendered as React text; original
+HTML and attributes are never injected into the application.
+
+Legacy per-ayah assignments are retained only when their complete text exactly
+matches the source HTML. Other references are resolved using explicit verse
+membership from the specific-ayah endpoint. Older CDN responses sometimes omit
+the requested verse from a group, so the importer can use Quran.com's current
+server-rendered public tafsir payload, checking the resource and requested key.
+This also recovers the 205 missing entries in the original English import.
+
+The parenthesized English translation immediately following a recognized Quran
+quotation is bold and blue. Recognition checks the Arabic against the bundled
+Quran, excludes hadith quotation delimiters, and requires a balanced opening
+parenthetical in the next prose block. Nested parentheses stay in that span;
+following commentary and verse citations do not. Ambiguous cases remain plain.
+`public/study/ibn-kathir/audit.json` records coverage and formatting counts.
 
 *In the Shade* comes from the user-supplied item:
 https://archive.org/details/tafsir-fi-zilal-al-quran
@@ -74,6 +98,8 @@ licence grant by the English edition's rights holder.
 
 ```powershell
 python scripts/import-tafsir.py ../mutqin/lib/study/generated/tafsirs
+python scripts/fetch-ibn-kathir.py
+python scripts/import-ibn-kathir.py
 python scripts/fetch-shade.py
 python scripts/import-shade.py .cache/study/shade
 ```
@@ -85,6 +111,8 @@ the app. Only generated reading documents are committed.
 Study JSON is fetched per source and surah. It is excluded from app-shell
 precaching, and cached on demand with stale-while-revalidate and bounded eviction.
 It has no dependency on the Library database or Supabase credentials.
+The structured Ibn Kathir documents use `?format=2` so installed PWAs fetch them
+without first serving their old flattened commentary from the runtime cache.
 
 ## Verification
 
@@ -92,3 +120,5 @@ It has no dependency on the Library database or Supabase credentials.
 and specific-passage lookup. `tests/browser/study.spec.ts` exercises overview
 entry, source switching, RTL text, contents, passage navigation, return to the
 mushaf, failures/retry, invalid surahs, and original-only scanned chapters.
+`python -m unittest discover -s tests -p test_ibn_kathir_import.py` checks heading
+extraction, nested translation parentheses, exclusions, and safe text conversion.
